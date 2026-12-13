@@ -142,6 +142,20 @@ class RoutingEngine:
 
         origin_node = self._nearest_node(graph, _node(origin))
         destination_node = self._nearest_node(graph, _node(destination))
+        if origin_node == destination_node:
+            reachable_nodes = [
+                node
+                for node in graph.nodes
+                if node != destination_node and nx.has_path(graph, node, destination_node)
+            ]
+            if reachable_nodes:
+                origin_node = min(
+                    reachable_nodes,
+                    key=lambda node: (
+                        (float(node[0]) - _node(origin)[0]) ** 2
+                        + (float(node[1]) - _node(origin)[1]) ** 2
+                    ),
+                )
         if origin_node != _node(origin):
             graph.add_edge(
                 ("origin", _node(origin)),
