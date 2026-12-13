@@ -161,3 +161,18 @@ def test_all_unsafe_segments_returns_vertical_evacuation():
     assert result["alert_sar"] is True
     assert result["pesan_darurat"] == EMERGENCY_MESSAGE
     assert result["rute"] == []
+
+
+def test_origin_near_destination_still_routes_through_safe_segment():
+    seg = _segment(
+        51,
+        (97.9683, 4.4683),
+        (97.9664134, 4.4708906),
+        250,
+        10,
+    )
+    result = RoutingEngine(RoutingSession([seg])).get_evacuation_routes(4.48, 97.95)
+
+    assert result["evakuasi_vertikal"] is False
+    assert len(result["rute"]) == 1
+    assert result["rute"][0]["jarak_m"] == 250
