@@ -119,8 +119,8 @@ Presenter **wajib mematuhi** batas kejujuran teknis berikut selama presentasi da
    Tegaskan bahwa Digital Twin 100% **software-based**; `tinggi_genangan_cm` dihitung dari estimasi curah hujan BMKG + laporan warga terverifikasi, `estimasi_warga_terdampak == perangkat_aktif` (24 jam terakhir), dan input manual `manual_override_cm` belum diekspos ke endpoint API/UI.
 3. **JANGAN mengklaim rute evakuasi siap digunakan untuk bencana nyata di lapangan.**  
    Tegaskan bahwa poligon RW dan segmen jalan Kota Langsa di `seed.sql` adalah **geometri ilustratif akademik** yang memerlukan survei lapangan dan otorisasi resmi BPBD sebelum penggunaan operasional.
-4. **JANGAN mengklaim 7 skenario `BLOCKED` pada log pengujian Sprint 4 telah lulus sebelum benar-benar dijalankan dengan Docker aktif.**  
-   Sampaikan secara transparan hasil pengujian tercatat adalah **`27 PASS / 0 FAIL / 7 BLOCKED`** akibat kendala Docker daemon lokal saat eksekusi CLI.
+4. **JANGAN mengklaim 4 skenario `BLOCKED` (UI/Emulator) pada log pengujian Sprint 4 telah lulus sebelum dijalankan di browser/emulator nyata.**  
+   Sampaikan secara transparan hasil pengujian tercatat adalah **`30 PASS / 0 FAIL / 4 BLOCKED`** (seluruh uji backend & Docker PostGIS/Redis `PASS`, tersisa 4 skenario runtime browser/emulator yang dibuktikan langsung saat live demo).
 5. **JANGAN mengklaim hasil uji beban skala kota.**  
    Jelaskan bahwa `locustfile.py` adalah skrip uji beban dasar dengan data statis `seed.sql` dan belum menjadi bukti SLA produksi.
 
