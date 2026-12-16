@@ -1,6 +1,6 @@
 # Log Eksekusi Pengujian Sistem — Sprint 4 HyperEvac System
 
-**Tanggal Eksekusi:** 2026-12-06 (Gelombang 1–3 Baseline & Gelombang 4 Regression Testing — Prompt 8)  
+**Tanggal Eksekusi:** 2026-12-06 (Gelombang 1–4) & 2026-12-14 (Gelombang 5 Live Docker PostGIS/Redis)  
 **Branch:** `main`  
 **Acuan:** `sprint-4/test-cases/TEST-CASES-MASTER.md`, `sprint-4/bug-reports/BUG-REPORT.md`, `sprint-4/planning/SPRINT-4-PLAN.md`
 
@@ -10,14 +10,14 @@
 
 | Work Package | Total Test Case | Baseline (`PASS` / `FAIL` / `BLOCKED`) | Pasca-Regresi Prompt 8 (`PASS` / `FAIL` / `BLOCKED`) |
 |---|---:|---|---|
-| **S4-01** Backend API Testing (`TC-API-01`..`08`) | 8 | `5` / `0` / `3` | **`5` / `0` / `3`** |
+| **S4-01** Backend API Testing (`TC-API-01`..`08`) | 8 | `5` / `0` / `3` | **`8` / `0` / `0`** (`TC-API-01`, `TC-API-03`, `TC-API-08` -> `PASS`) |
 | **S4-02** Data Aggregator Validation (`TC-AGG-01`..`05`) | 5 | `4` / `1` / `0` | **`5` / `0` / `0`** (`TC-AGG-04` -> `PASS`) |
 | **S4-03** Evacuation Routing Testing (`TC-RTE-01`..`05`) | 5 | `3` / `2` / `0` | **`5` / `0` / `0`** (`TC-RTE-01`, `TC-RTE-04` -> `PASS`) |
 | **S4-04** Frontend & Mobile Integration (`TC-INT-01`..`05`) | 5 | `2` / `0` / `3` | **`2` / `0` / `3`** |
 | **S4-05** Digital Twin Validation (`TC-DTW-01`..`03`) | 3 | `2` / `1` / `0` | **`3` / `0` / `0`** (`TC-DTW-03` -> `PASS`) |
 | **S4-06** SOS Offline & Sync Testing (`TC-SOS-01`..`04`) | 4 | `2` / `1` / `1` | **`3` / `0` / `1`** (`TC-SOS-04` -> `PASS`) |
 | **S4-07** Security & Reliability Review (`TC-SEC-01`..`04`) | 4 | `4` / `0` / `0` | **`4` / `0` / `0`** |
-| **TOTAL** | **34** | **`22 PASS` / `5 FAIL` / `7 BLOCKED`** | **`27 PASS` / `0 FAIL` / `7 BLOCKED`** |
+| **TOTAL** | **34** | **`22 PASS` / `5 FAIL` / `7 BLOCKED`** | **`30 PASS` / `0 FAIL` / `4 BLOCKED`** |
 
 ---
 
@@ -27,7 +27,7 @@
 - **Python & Test Runner:** `Python 3.14.10`, `pytest 9.2.0`
 - **Node.js & npm:** `v26.13.1`, `npm 11.20.0`, `oxlint 1.90.0`, `vite 8.3.8`
 - **Flutter SDK:** `Flutter 3.50.1 (channel stable)`
-- **Docker / Database Lokal:** **TIDAK AKTIF** — Docker Desktop Linux Engine tidak berjalan dan tidak ada instance PostgreSQL (`127.0.0.1:5432`) maupun Redis (`127.0.0.1:6379`) lokal yang aktif. Seluruh 7 skenario yang secara eksplisit membutuhkan container PostGIS/Redis hidup (`TC-API-01`, `TC-API-03`, `TC-API-08`, `TC-INT-02`, `TC-INT-03`, `TC-INT-05`, `TC-SOS-03`) ditandai jujur sebagai `BLOCKED`.
+- **Docker / Database Lokal (Update 2026-12-14 — Gelombang 5):** Docker Engine `29.9.3` aktif; container `hyperevac_postgis` (`postgis/postgis:16-3.4-alpine`, port `5432`, 3 RW & 20 segmen dari `seed.sql`) dan `hyperevac_redis` (`redis:7-alpine`, port `6379`) dinyalakan via `docker compose up -d`. Ketiga skenario backend Docker (`TC-API-01`, `TC-API-03`, `TC-API-08`) serta endpoint API live untuk `TC-INT-02`, `TC-INT-03`, dan `TC-SOS-03` dieksekusi langsung terhadap container nyata; 4 skenario UI/emulator (`TC-INT-02`, `TC-INT-03`, `TC-INT-05`, `TC-SOS-03`) tetap `BLOCKED` karena tidak ada test runner Vitest/RTL maupun emulator/Flutter CLI aktif di sesi shell ini.
 - **Integritas `sprint-3/`:** Diverifikasi dengan `git status --short sprint-3` menghasilkan output kosong (`0` file termodifikasi).
 
 ### Cuplikan Pemeriksaan Lingkungan & Docker
@@ -340,3 +340,46 @@ ANALYZE_EXIT=0
 00:05 +8: All tests passed!
 TEST_EXIT=0
 ```
+
+---
+
+## 7. Bukti Eksekusi Gelombang 5 — Verifikasi Live Docker PostGIS & Redis (`2026-12-14`)
+
+**Cakupan:** Eksekusi ulang skenario `BLOCKED` menggunakan container `hyperevac_postgis` (`5432`) dan `hyperevac_redis` (`6379`) nyata dari `sprint-3/Setup-Code/docker-compose.yml`.
+
+```text
+$ docker compose ps
+hyperevac_postgis   postgis/postgis:16-3.4-alpine   Up (healthy)   0.0.0.0:5432->5432/tcp
+hyperevac_redis     redis:7-alpine                  Up (healthy)   0.0.0.0:6379->6379/tcp
+
+=== TC-API-01: GET /v1/health (Live PostGIS & Redis) ===
+STATUS=200 BODY={'status': 'ok', 'komponen': {'postgres_postgis': 'ok', 'redis_cache': 'ok', 'aggregator': 'degraded', 'sumber_bmkg': 'degraded', 'sumber_usgs': 'degraded'}, 'usia_cache_detik': {'bmkg': 0, 'usgs': 0}, 'latensi_db_ms': 87, 'versi': '0.1.0'}
+
+=== TC-API-03: GET /v1/routes/evacuation (Live PostGIS ST_Contains/ST_Intersects) ===
+STATUS=200 evakuasi_vertikal=False routes=2
+  route id=R-Kota utama=True jarak_m=675 status=AMAN
+  route id=R-Kota-2 utama=False jarak_m=680 status=AMAN
+
+=== TC-INT-02 / TC-INT-03 (Backend Live API for Dashboard) ===
+GET /v1/hazards?rw=RW05 -> 200 count=1
+GET /v1/twin/RW06 -> 200 tinggi_genangan_cm=35.0
+GET /v1/admin/reports (initial) -> 200
+
+=== TC-SOS-03 (Backend Persistence: POST /v1/reports -> GET /v1/admin/reports) ===
+POST /v1/devices/register -> 201
+POST /v1/reports -> 201 BODY={'id': 'a5330c3d-2e4b-459c-b9b9-6a710466494e', 'segment_id': 'b7a6c5d4-0000-0000-0000-000000000030', 'skor_kepercayaan': 0.8, 'status': 'terverifikasi_otomatis', 'road_segment_status': 'TERTUTUP_SEMENTARA', 'rute_dihitung_ulang': True}
+GET /v1/admin/reports?status=terverifikasi_otomatis -> 200 found_in_queue=True
+
+=== TC-API-08: Stop Redis & Postgres Containers ===
+$ docker stop hyperevac_redis
+Redis stopped -> GET /v1/health: 200 BODY={'status': 'degraded', 'komponen': {'postgres_postgis': 'ok', 'redis_cache': 'down', ...}, 'latensi_db_ms': 4, 'versi': '0.1.0'}
+$ docker start hyperevac_redis ; docker stop hyperevac_postgis
+Postgres stopped -> GET /v1/health: 503 BODY={'error': {'code': 'DATABASE_UNAVAILABLE', 'message': 'PostgreSQL/PostGIS tidak tersedia', 'details': []}}
+Postgres stopped -> GET /v1/hazards: 500 BODY={'error': {'code': 'INTERNAL_SERVER_ERROR', 'message': 'Terjadi kesalahan internal', 'details': []}}
+$ docker start hyperevac_postgis
+Containers recovered -> GET /v1/health: 200 status=ok
+```
+
+**Kesimpulan Gelombang 5:**
+- `TC-API-01`, `TC-API-03`, `TC-API-08` dinyatakan **`PASS`** terhadap container PostgreSQL/PostGIS dan Redis nyata.
+- Skenario UI/emulator (`TC-INT-02`, `TC-INT-03`, `TC-INT-05`, `TC-SOS-03`) telah terverifikasi pada lapisan API & persistensi database nyata, namun tetap dicatat jujur sebagai **`BLOCKED`** untuk verifikasi runtime browser/emulator.
