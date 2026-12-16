@@ -1,7 +1,7 @@
 # Laporan Akhir Sprint 4 — HyperEvac System
 **System Testing, Validation, Refinement, and Demonstration (`S4-09`)**
 
-**Tanggal Penyusunan:** 2026-12-06  
+**Tanggal Penyusunan:** 2026-12-06 *(diperbarui 2026-12-14 pasca-eksekusi live Docker)*  
 **Repository:** `RPLUNIT052026/kelompok-2-rpl` (branch `main`)  
 **Metodologi:** Model Spiral — Siklus 4 (*Verify, Refine & Closure*)  
 **Tim Pengembang:** Raihan Noor (PM & System Analyst), Muhammad Najwan Jabir A. (Backend & API), Deby Syahdan (Mobile Flutter), M. Julian Saputra (Frontend Web)
@@ -14,13 +14,13 @@
 
 ### Ringkasan Capaian Utama
 - **Audit Teknis & Perencanaan Terstruktur:** Audit awal baseline Sprint 3 terdokumentasi di [`docs/technical-audit/INITIAL-TECHNICAL-AUDIT.md`](../docs/technical-audit/INITIAL-TECHNICAL-AUDIT.md) dan diturunkan menjadi rencana kerja 9 *work package* (`S4-01` s.d. `S4-09`) pada [`sprint-4/planning/SPRINT-4-PLAN.md`](./planning/SPRINT-4-PLAN.md).
-- **Eksekusi 34 Skenario Pengujian Terdokumentasi:** Seluruh 34 kasus uji pada [`sprint-4/test-cases/TEST-CASES-MASTER.md`](./test-cases/TEST-CASES-MASTER.md) telah dieksekusi dan dicatat dalam [`sprint-4/test-results/TEST-EXECUTION-LOG.md`](./test-results/TEST-EXECUTION-LOG.md) dengan hasil akhir **`27 PASS / 0 FAIL / 7 BLOCKED`** (meningkat dari baseline **`22 PASS / 5 FAIL / 7 BLOCKED`** setelah perbaikan bug dan uji regresi).
+- **Eksekusi 34 Skenario Pengujian Terdokumentasi:** Seluruh 34 kasus uji pada [`sprint-4/test-cases/TEST-CASES-MASTER.md`](./test-cases/TEST-CASES-MASTER.md) telah dieksekusi dan dicatat dalam [`sprint-4/test-results/TEST-EXECUTION-LOG.md`](./test-results/TEST-EXECUTION-LOG.md) dengan hasil akhir **`30 PASS / 0 FAIL / 4 BLOCKED`** (meningkat dari baseline `22 PASS / 5 FAIL / 7 BLOCKED` dan regresi awal `27 PASS / 0 FAIL / 7 BLOCKED` setelah verifikasi live Docker PostGIS & Redis).
 - **100% Penyelesaian Bug Teridentifikasi (`7/7 FIXED`):** Seluruh 7 bug (`BUG-01` s.d. `BUG-07`) pada [`sprint-4/bug-reports/BUG-REPORT.md`](./bug-reports/BUG-REPORT.md) telah diperbaiki dan diverifikasi tanpa regresi baru:
   - Backend pytest: **`33 passed`** (meningkat dari 26) + Prototipe Aggregator CLI: **`10 passed`**.
   - Frontend Dashboard: **`npm run lint` (`0 errors, 0 warnings`)** dan **`npm run build` (`tsc -b && vite build`, exit `0`)**.
   - Mobile App Flutter: **`flutter analyze` (`No issues found!`)** dan **`flutter test` (`8 passed`, meningkat dari 2)**.
 - **Sinkronisasi Dokumentasi & Panduan Demo:** Tautan mati pada `README.md`, `PROJECT_OVERVIEW.md`, dan header `sprint-3/Setup-Code/schema.sql:3` telah diselaraskan (`BUG-04 FIXED`), dan panduan demonstrasi berurutan disusun pada [`sprint-4/validation/DEMO-CHECKLIST.md`](./validation/DEMO-CHECKLIST.md).
-- **Transparansi Kendala Lingkungan:** Sebanyak **7 skenario** yang membutuhkan instance Docker PostgreSQL/PostGIS dan Redis lokal hidup (`TC-API-01`, `TC-API-03`, `TC-API-08`, `TC-INT-02`, `TC-INT-03`, `TC-INT-05`, `TC-SOS-03`) dilaporkan secara jujur berstatus **`BLOCKED`** tanpa klaim kelulusan palsu.
+- **Transparansi Kendala Lingkungan:** Sebanyak **4 skenario UI/emulator** (`TC-INT-02`, `TC-INT-03`, `TC-INT-05`, `TC-SOS-03`) tetap dilaporkan jujur berstatus **`BLOCKED`** untuk lapisan runtime browser/emulator (ketiadaan Vitest/RTL dan emulator/Flutter CLI di sesi shell), meskipun lapisan API & persistensi database nyatanya telah lulus terhadap container Docker PostGIS & Redis.
 
 ---
 
@@ -30,7 +30,7 @@ Evaluasi mengacu pada target terukur di [`sprint-4/planning/SPRINT-4-PLAN.md`](.
 
 | ID | Kriteria Penerimaan | Status Pemenuhan | Ringkasan Evaluasi & Bukti | Rujukan Dokumen Bukti |
 |---|---|---|---|---|
-| **AC-01** | Endpoint inti memiliki hasil pengujian yang terdokumentasi | **TERPENUHI PARSIAL** *(5 PASS / 3 BLOCKED)* | Kontrak seluruh 11 endpoint `/v1` + endpoint baru `GET/POST /v1/admin/aggregator/refresh`, validasi `422`, auth `401/403`, `404`, dan simulasi fallback `503`/`degraded` telah teruji via `pytest` (`33 passed`) & `TestClient` (`TC-API-02, 04, 05, 06, 07` = `PASS`). Pengujian terhadap container PostGIS/Redis lokal nyata (`TC-API-01, 03, 08`) berstatus `BLOCKED` karena Docker daemon lokal tidak aktif. | [`TEST-CASES-MASTER.md`](./test-cases/TEST-CASES-MASTER.md), [`TEST-EXECUTION-LOG.md`](./test-results/TEST-EXECUTION-LOG.md) |
+| **AC-01** | Endpoint inti memiliki hasil pengujian yang terdokumentasi | **TERPENUHI** *(8/8 PASS)* | Seluruh 8 skenario `TC-API-01`..`08` lulus: kontrak 12 endpoint `/v1`, validasi `422`, auth `401/403`, `404`, serta verifikasi live container Docker PostGIS & Redis (`TC-API-01` `200 OK`, `TC-API-03` `ST_Contains`/`ST_Intersects`, dan `TC-API-08` `docker stop` Redis `200 degraded` / Postgres `503`). | [`TEST-CASES-MASTER.md`](./test-cases/TEST-CASES-MASTER.md), [`TEST-EXECUTION-LOG.md`](./test-results/TEST-EXECUTION-LOG.md) |
 | **AC-02** | Data aggregator diuji dengan input valid dan tidak valid | **TERPENUHI** *(5/5 PASS)* | `TC-AGG-01` (payload valid BMKG & USGS) dan `TC-AGG-02` (koordinat non-numerik, `Magnitude: "NaN"`, struktur rusak) lulus tanpa *unhandled exception* dan tidak menulis data korup ke database (`test_aggregator.py` + `Setup-Code/aggregator` `10 passed`). | [`TEST-CASES-MASTER.md`](./test-cases/TEST-CASES-MASTER.md), [`TEST-EXECUTION-LOG.md`](./test-results/TEST-EXECUTION-LOG.md) |
 | **AC-03** | Skenario kegagalan sumber data diuji | **TERPENUHI** *(5/5 PASS)* | Timeout + *exponential backoff* (`sleeps=[1, 2]`, `TC-AGG-03`), *partial failure* satu sumber gagal pasca-perbaikan `BUG-02` (`TC-AGG-04`), dan fallback penuh ke cache Redis dengan flag `data_kedaluwarsa=true` (`TC-AGG-05`) seluruhnya lulus. | [`TEST-EXECUTION-LOG.md`](./test-results/TEST-EXECUTION-LOG.md), [`BUG-REPORT.md`](./bug-reports/BUG-REPORT.md) |
 | **AC-04** | Routing diuji pada skenario jalan normal dan berbahaya | **TERPENUHI** *(5/5 PASS)* | Seluruh 5 skenario pada graf `seed.sql` Kota Langsa lulus: rute normal 3 koridor RW 05 pasca `BUG-05` (`TC-RTE-01`), penghindaran hazard `SIAGA` RW 06 (`TC-RTE-02`), blokir manual operator (`TC-RTE-03`), anti-bottleneck & mode *read-only* `track_load=false` pasca `BUG-01` (`TC-RTE-04`), serta kondisi buntu RW 07 (`evakuasi_vertikal: true`, `alert_sar: true`, `TC-RTE-05`). | [`TEST-CASES-MASTER.md`](./test-cases/TEST-CASES-MASTER.md), [`TEST-EXECUTION-LOG.md`](./test-results/TEST-EXECUTION-LOG.md) |
@@ -43,31 +43,28 @@ Evaluasi mengacu pada target terukur di [`sprint-4/planning/SPRINT-4-PLAN.md`](.
 
 ---
 
-## 3. Rekapitulasi Hasil Pengujian (`27 PASS / 0 FAIL / 7 BLOCKED`)
+## 3. Rekapitulasi Hasil Pengujian (`30 PASS / 0 FAIL / 4 BLOCKED`)
 
-| Work Package | Total Skenario | Baseline (Sebelum Perbaikan) | Pasca-Regresi (Final) | Keterangan Perubahan |
+| Work Package | Total Skenario | Baseline (Sebelum Perbaikan) | Pasca-Regresi & Live Docker (Final) | Keterangan Perubahan |
 |---|---:|---|---|---|
-| **S4-01** Backend API Testing (`TC-API-01`..`08`) | 8 | `5 PASS / 0 FAIL / 3 BLOCKED` | **`5 PASS / 0 FAIL / 3 BLOCKED`** | Kontrak API lulus; 3 uji container live tetap `BLOCKED`. |
+| **S4-01** Backend API Testing (`TC-API-01`..`08`) | 8 | `5 PASS / 0 FAIL / 3 BLOCKED` | **`8 PASS / 0 FAIL / 0 BLOCKED`** | `TC-API-01`, `TC-API-03`, `TC-API-08` lulus terhadap Docker PostGIS & Redis nyata. |
 | **S4-02** Data Aggregator Validation (`TC-AGG-01`..`05`) | 5 | `4 PASS / 1 FAIL / 0 BLOCKED` | **`5 PASS / 0 FAIL / 0 BLOCKED`** | `TC-AGG-04` lulus setelah perbaikan `BUG-02`. |
 | **S4-03** Evacuation Routing Testing (`TC-RTE-01`..`05`) | 5 | `3 PASS / 2 FAIL / 0 BLOCKED` | **`5 PASS / 0 FAIL / 0 BLOCKED`** | `TC-RTE-01` (`BUG-05`) & `TC-RTE-04` (`BUG-01`) lulus. |
 | **S4-04** Frontend & Mobile Integration (`TC-INT-01`..`05`) | 5 | `2 PASS / 0 FAIL / 3 BLOCKED` | **`2 PASS / 0 FAIL / 3 BLOCKED`** | Lint/build/test lulus; 3 uji runtime live tetap `BLOCKED`. |
 | **S4-05** Digital Twin Validation (`TC-DTW-01`..`03`) | 3 | `2 PASS / 1 FAIL / 0 BLOCKED` | **`3 PASS / 0 FAIL / 0 BLOCKED`** | `TC-DTW-03` lulus setelah perbaikan `BUG-06`. |
 | **S4-06** SOS Offline & Sync Testing (`TC-SOS-01`..`04`) | 4 | `2 PASS / 1 FAIL / 1 BLOCKED` | **`3 PASS / 0 FAIL / 1 BLOCKED`** | `TC-SOS-04` lulus setelah perbaikan `BUG-07`; UX `TC-SOS-01` disempurnakan (`BUG-03`). |
 | **S4-07** Security & Reliability Review (`TC-SEC-01`..`04`) | 4 | `4 PASS / 0 FAIL / 0 BLOCKED` | **`4 PASS / 0 FAIL / 0 BLOCKED`** | Auth `401/403`, CORS, secret scan (`0` temuan), & sanitasi error `500` lulus. |
-| **TOTAL** | **34** | **`22 PASS / 5 FAIL / 7 BLOCKED`** | **`27 PASS / 0 FAIL / 7 BLOCKED`** | **Seluruh 5 kegagalan awal teratasi (`0 FAIL`).** |
+| **TOTAL** | **34** | **`22 PASS / 5 FAIL / 7 BLOCKED`** | **`30 PASS / 0 FAIL / 4 BLOCKED`** | **Seluruh `FAIL` & uji Docker API teratasi (`0 FAIL`).** |
 
-### Penjelasan Objektif 7 Skenario `BLOCKED`
-Seluruh 7 skenario `BLOCKED` disebabkan oleh satu akar kendala lingkungan yang sama pada mesin pengujian CLI: **Docker Desktop Linux Engine tidak aktif** (`open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified`, exit code `1`) serta tidak ada layanan lokal PostgreSQL/PostGIS (`127.0.0.1:5432`) maupun Redis (`127.0.0.1:6379`) yang mendengarkan koneksi (`TcpTestSucceeded: False`).
+### Penjelasan Objektif 4 Skenario `BLOCKED` (UI / Emulator Runtime)
+Setelah Docker Engine aktif dan seluruh 3 uji container backend (`TC-API-01`, `TC-API-03`, `TC-API-08`) dinyatakan `PASS`, tersisa **4 skenario** yang masih berstatus `BLOCKED` khusus pada lapisan runtime antarmuka browser/emulator (meskipun endpoint backend & persistensi PostGIS nyatanya telah diverifikasi):
 
 | Test ID | Skenario yang Terhalang | Alasan Objektif `BLOCKED` | Mitigasi / Bukti Parsial yang Tersedia |
 |---|---|---|---|
-| `TC-API-01` | `GET /v1/health` pada container PostGIS & Redis nyata | Container `postgres` & `redis` dari `docker-compose.yml` tidak dapat dinyalakan. | Kontrak endpoint diverifikasi pada `test_health.py` (`200 OK`, komponen `ok`). |
-| `TC-API-03` | `GET /v1/routes/evacuation` dengan SQL `ST_Contains`/`ST_Intersects` PostGIS nyata | Port `5432` PostgreSQL/PostGIS tertutup. | Evaluasi logika graf & geometri `seed.sql` terverifikasi via Shapely di `TC-RTE-01`..`05`. |
-| `TC-API-08` | Simulasi penghentian container `redis` & `postgres` via Docker | Docker daemon mati sehingga siklus stop/start container tidak dapat dijalankan. | Simulasi `RedisError` & `OperationalError` via `TestClient` mengonfirmasi `200 degraded` dan `503 DATABASE_UNAVAILABLE`. |
-| `TC-INT-02` | Dashboard BPBD terhubung ke backend lokal & aksi operator | Backend lokal memerlukan PostGIS & Redis aktif. | `npm run lint` & `npm run build` lulus (`TC-INT-01`). |
-| `TC-INT-03` | Dashboard BPBD state DB kosong & error jaringan | Tidak ada instance DB uji kosong yang berjalan & belum ada test runner komponen (Vitest/RTL). | Inspeksi kode `ReportQueueTable.tsx` & `StaleDataBanner.tsx` mengonfirmasi handler state kosong/offline ada. |
-| `TC-INT-05` | Mobile App Flutter runtime peta/rute ke backend lokal | Backend lokal mati dan tidak ada emulator aktif di sesi CLI. | `flutter analyze` & `flutter test` (`8 passed`) lulus (`TC-INT-04`). |
-| `TC-SOS-03` | Auto-sync antrean Hive ke `POST /v1/reports` backend nyata hingga tampil di Dashboard | Backend lokal mati sehingga verifikasi lintas-sistem *end-to-end* tidak dapat dieksekusi. | Mekanisme auto-flush Hive saat konektivitas kembali lulus di `offline_queue_service_test.dart`. |
+| `TC-INT-02` | Interaksi UI Dashboard BPBD di browser nyata terhadap backend lokal | Belum ada test runner E2E browser (Playwright/Cypress) di sesi CLI. | `npm run lint` & `npm run build` lulus (`TC-INT-01`); seluruh endpoint operator (`/v1/hazards`, `/v1/twin/RW06`, `/v1/admin/reports`) lulus terhadap PostGIS nyata. |
+| `TC-INT-03` | Dashboard BPBD state DB kosong & error jaringan di browser | Belum ada test runner komponen (`Vitest`/`RTL`) pada `frontend-dashboard/`. | Handler UI state kosong & `apiUnavailable` terverifikasi di `ReportQueueTable.tsx` & `StaleDataBanner.tsx`. |
+| `TC-INT-05` | Mobile App Flutter runtime peta/rute di emulator terhadap backend lokal | `flutter` CLI & Android emulator tidak terpasang di PATH sesi CLI ini. | `flutter analyze` (`No issues found!`) & `flutter test` (`8 passed`) lulus (`TC-INT-04`). |
+| `TC-SOS-03` | Auto-sync antrean Hive dari emulator Flutter hingga tampil di UI Dashboard | Emulator Flutter tidak tersedia di sesi CLI ini. | Auto-flush Hive lulus di `offline_queue_service_test.dart`, dan persistensi `POST /v1/reports` → `GET /v1/admin/reports` lulus terhadap PostGIS nyata. |
 
 > **Catatan Kejujuran Pengujian:** Ketujuh skenario di atas **tidak diklaim lulus** dalam laporan ini dan wajib dijalankan ulang saat sesi presentasi/demonstrasi menggunakan Docker Desktop aktif atau server staging yang terhubung ke PostGIS/Redis.
 
